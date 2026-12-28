@@ -235,10 +235,8 @@ void main() {
     expect(p.fields.single.doc, 'The bytes.');
     final [a, b, c] = (schema.types['api.E'] as EnumDef).variants;
     expect(a.fields, isEmpty);
-    expect(
-      (b.named, b.doc, b.fields.map((f) => '${f.type}').toList()),
-      (false, 'A pair.', ['u8', 'str']),
-    );
+    expect((b.named, b.doc), (false, 'A pair.'));
+    expect(b.fields.map((f) => '${f.type}'), ['u8', 'str']);
     expect(c.named, isTrue);
     expect(c.fields.map((f) => f.name), ['q', 'r']);
   });
