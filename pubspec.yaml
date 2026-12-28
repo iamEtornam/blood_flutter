@@ -1,0 +1,17 @@
+name: blood_flutter
+description: Call Blood functions from Dart and Flutter as typed Dart functions. Experimental.
+version: 0.1.0-dev
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  code_assets: ^2.2.0
+  ffi: ^2.2.0
+  hooks: ^2.2.0
+  meta: ^1.16.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.31.0
