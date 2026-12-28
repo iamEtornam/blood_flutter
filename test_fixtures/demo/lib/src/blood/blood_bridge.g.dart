@@ -22,9 +22,11 @@ external int _length(int handle);
 @$ffi.Native<$ffi.Bool Function($ffi.Uint64, $ffi.Pointer<$ffi.Uint8>, $ffi.Size)>(symbol: 'demo_take', assetId: assetId)
 external bool _take(int handle, $ffi.Pointer<$ffi.Uint8> out, int length);
 
+int _currentHash() => schemaHash;
+
 final bridge = $rt.BloodBridge(
   package: 'demo',
-  schemaHash: schemaHash,
+  schemaHash: _currentHash,
   schema: _schema,
   trapCode: _trapCode,
   trapMessage: _trapMessage,

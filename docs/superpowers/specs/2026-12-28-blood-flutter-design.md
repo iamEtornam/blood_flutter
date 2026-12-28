@@ -157,7 +157,7 @@ The first result byte is a tag: `0` success, `1..n` the nth type in `fails`, `25
 Because the format has no field names, old Dart code against a new struct could decode nonsense. Two checks prevent that:
 
 - **Build:** the hook rebuilds the schema from the compiler and compares its hash with the one in `blood_bridge.g.dart`. If they differ, the build fails and says to run `generate`. The hook never edits source files.
-- **Run:** the library exports the hash and Dart compares it on the first call in each isolate.
+- **Run:** the library exports the hash and Dart compares it on every call. Checking only the first call gave a wrong answer when a developer ran `generate` and hot reloaded, because Flutter keeps the old library.
 
 The hash covers every bridged signature and type plus the generator version, but not doc comments.
 
@@ -209,7 +209,11 @@ Throwaway experiments on 2026-12-28 with Blood 0.0.25, Flutter 3.50.4 and Xcode 
 | The 256 MiB result limit returns its own tag | Ran on macOS |
 | 2,000 short-lived isolates without steady memory growth | Ran on macOS |
 
-Not tried: generated Dart code, hot reload, and any speed comparison.
+| From an empty Flutter project with only the README's commands: `flutter test`, macOS release, simulator, and iPhone release builds | `tool/e2e.sh` passed. The macOS and simulator apps ran; the iPhone build didn't |
+| Generated Dart code: every type at its limits, typed errors, traps, 8 isolates with 160,000 calls | Ran on macOS |
+| Hot reload and hot restart | Ran on macOS. Both keep the old Blood code. Mismatched calls throw |
+
+Not tried: a physical iPhone, Android with generated code, and any speed comparison.
 
 ## Milestones
 

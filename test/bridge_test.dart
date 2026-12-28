@@ -19,6 +19,9 @@ class FakeLibrary {
 
   List<int> result;
   int hash = 7;
+
+  /// The hash in the Dart code, which hot reload can change.
+  int dartHash = 7;
   Object? schemaError;
 
   /// The trap code each step leaves behind, by step name.
@@ -46,7 +49,7 @@ class FakeLibrary {
 
   late final bridge = BloodBridge(
     package: 'demo',
-    schemaHash: 7,
+    schemaHash: () => dartHash,
     schema: () {
       _step('schema');
       if (schemaError case final error?) throw error;
@@ -156,6 +159,23 @@ void main() {
       ..call()
       ..call();
     expect(lib.steps.where((s) => s == 'schema'), hasLength(1));
+  });
+
+  test('Dart code replaced by hot reload is checked again', () {
+    final lib = FakeLibrary([0, 7])..call();
+    lib.dartHash = 8;
+    expect(
+      lib.call,
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          contains('stop the app and start it again'),
+        ),
+      ),
+    );
+    lib.dartHash = 7;
+    expect(lib.call(), 7);
   });
 
   test('arguments over the limit throw before calling Blood', () {

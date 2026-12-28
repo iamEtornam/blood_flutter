@@ -65,7 +65,10 @@ final class BloodBridge {
   });
 
   final String package;
-  final int schemaHash;
+
+  /// The hash in the generated Dart code. A function, because hot reload can
+  /// replace that code while the compiled library stays the same.
+  final int Function() schemaHash;
   final int Function() schema;
   final int Function() trapCode;
   final Pointer<Uint8> Function() trapMessage;
@@ -73,7 +76,7 @@ final class BloodBridge {
   final bool Function(int handle, Pointer<Uint8> out, int length) take;
   final int limit;
 
-  bool _checked = false;
+  int? _libraryHash;
 
   /// Runs [fn] and decodes its result, or throws what Blood failed with.
   ///
@@ -85,7 +88,13 @@ final class BloodBridge {
     R Function(BloodReader) decode, [
     List<BloodException Function(BloodReader)> failures = const [],
   ]) {
-    if (!_checked) _check();
+    if (schemaHash() != (_libraryHash ??= _load())) {
+      throw StateError(
+        'The Dart code for $package does not match its compiled Blood code. '
+        'Run: dart run blood_flutter generate. Then stop the app and start it '
+        'again, because hot reload and hot restart keep the old Blood code.',
+      );
+    }
     final writer = BloodWriter();
     encode(writer);
     final args = writer.takeBytes();
@@ -143,11 +152,11 @@ final class BloodBridge {
     throw failure;
   }
 
-  void _check() {
+  /// Makes the first call into the library, which returns its hash.
+  int _load() {
     if (_reasonHere case final reason?) throw UnsupportedError(reason);
-    final int actual;
     try {
-      actual = schema();
+      return schema();
     } on ArgumentError catch (e) {
       throw UnsupportedError(
         'The Blood library for $package did not load. Check that '
@@ -156,13 +165,6 @@ final class BloodBridge {
         '${e.message}',
       );
     }
-    if (actual != schemaHash) {
-      throw StateError(
-        'The Dart bindings for $package do not match its Blood code. '
-        'Run: dart run blood_flutter generate',
-      );
-    }
-    _checked = true;
   }
 
   /// Returns [value] unless the call that produced it trapped.
