@@ -10,7 +10,7 @@ import 'package:test/test.dart';
 
 import 'golden.dart';
 
-const fixture = 'test/fixtures/demo/blood';
+const fixture = 'test_fixtures/demo/blood';
 
 void main() {
   late Directory temp;

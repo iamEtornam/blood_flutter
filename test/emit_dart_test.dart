@@ -24,13 +24,13 @@ Schema schema(List<FunctionDef> functions, [List<TypeDef> types = const []]) =>
 void main() {
   test('matches the expected files', () async {
     final files = emitDart(
-      await readSchema(await BloodCompiler.find(), 'test/fixtures/demo/blood'),
+      await readSchema(await BloodCompiler.find(), 'test_fixtures/demo/blood'),
       'demo',
     );
     expect(files.keys, {'api.g.dart', 'other.g.dart', 'blood_bridge.g.dart'});
     for (final MapEntry(key: name, value: text) in files.entries) {
       expect(text, startsWith(generatedHeader));
-      expectGolden('test/fixtures/demo/lib/src/blood/$name', text);
+      expectGolden('test_fixtures/demo/lib/src/blood/$name', text);
     }
   });
 

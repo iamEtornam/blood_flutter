@@ -93,7 +93,7 @@ void main() {
   test('reads the fixture with the real compiler', () async {
     final schema = await readSchema(
       await BloodCompiler.find(),
-      'test/fixtures/demo/blood',
+      'test_fixtures/demo/blood',
     );
     expect(schema.functions.map((f) => f.name), [
       'api.admit',
@@ -140,7 +140,7 @@ void main() {
   });
 
   test('a type error in Blood code is shown with its line', () async {
-    Process.runSync('cp', ['-R', 'test/fixtures/demo/blood', temp.path]);
+    Process.runSync('cp', ['-R', 'test_fixtures/demo/blood', temp.path]);
     File('${temp.path}/blood/api/broken.blood').writeAsStringSync(
       'namespace broken\npub fn broken() -> i64 { "text" }\n',
     );
