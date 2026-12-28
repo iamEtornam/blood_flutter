@@ -7,6 +7,8 @@ import 'package:blood_flutter/runtime.dart' as $rt;
 
 import 'blood_bridge.g.dart' as $b;
 
+const $schemaHash = 0x7ea1fcfdec10929c;
+
 sealed class BadName implements $rt.BloodException {
   const BadName();
 

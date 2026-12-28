@@ -29,6 +29,12 @@ pub fn sum(b: [u8]) -> u64 {
     n
 }
 
+/// Returns a tuple.
+pub fn swap(a: u8, b: str) -> (str, u8) { (b.clone(), a) }
+
+// Refused by the generator.
+pub fn count(move b: [u8]) -> u64 { b.len() }
+
 pub fn nothing(a: i64) { }
 
 /// Returns `n` bytes.

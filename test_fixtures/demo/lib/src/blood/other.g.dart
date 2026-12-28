@@ -9,6 +9,8 @@ import 'package:blood_flutter/runtime.dart' as $rt;
 import 'blood_bridge.g.dart' as $b;
 import 'api.g.dart' as $ns_api;
 
+const $schemaHash = 0x7ea1fcfdec10929c;
+
 final class Item {
   const Item({required this.z});
 
@@ -147,3 +149,17 @@ int sum($typed.Uint8List b) => $b.bridge.call<int>(
 
 /// Runs [sum] in another isolate.
 Future<int> sumAsync($typed.Uint8List b) => $isolate.Isolate.run(() => sum(b));
+
+@$ffi.Native<$ffi.Uint64 Function($ffi.Pointer<$ffi.Uint8>, $ffi.Size)>(symbol: 'demo__other__swap', assetId: $b.assetId)
+external int _$call_swap($ffi.Pointer<$ffi.Uint8> args, int length);
+
+/// Returns a tuple.
+(String, int) swap(int a, String b) => $b.bridge.call<(String, int)>(
+  _$call_swap,
+  ($w) { $w.u(a, 8); $w.str(b); },
+  ($r) => ($r.str(), $r.u(8)),
+  [],
+);
+
+/// Runs [swap] in another isolate.
+Future<(String, int)> swapAsync(int a, String b) => $isolate.Isolate.run(() => swap(a, b));

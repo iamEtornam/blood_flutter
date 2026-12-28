@@ -148,6 +148,7 @@ void main() {
     expect(shadow(1, 2, 3), 6);
     expect(defaulted(4), 4);
     nothing(1);
+    expect(swap(7, 'x'), ('x', 7));
   });
 
   test('carries bytes both ways', () {

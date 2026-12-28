@@ -11,9 +11,9 @@ const bridgeFile = 'blood_bridge.g.dart';
 /// The asset that `@Native` functions in [package] look up.
 String assetId(String package) => 'package:$package/src/blood/bridge';
 
-/// The line of [bridgeFile] that records what it was generated from.
+/// The line in every file that records what it was generated from.
 String schemaHashLine(Schema schema) =>
-    'const schemaHash = 0x${schema.hash.toRadixString(16)};';
+    'const \$schemaHash = 0x${schema.hash.toRadixString(16)};';
 
 /// Writes the Dart side of [schema]: file names to contents, unformatted.
 ///
@@ -30,7 +30,7 @@ Map<String, String> emitDart(Schema schema, String package) {
     files.add(_file(n), 'namespace $n');
   }
   return {
-    bridgeFile: _bridge(schema, package),
+    bridgeFile: _bridge(schema, package, namespaces),
     for (final n in namespaces) _file(n): _Library(schema, package, n).emit(),
   };
 }
@@ -60,13 +60,21 @@ class _Names {
   }
 }
 
-String _bridge(Schema schema, String package) =>
-    '''
+String _bridge(Schema schema, String package, Set<String> namespaces) {
+  final imports = [
+    for (final n in namespaces) "import '${_file(n)}' as ${_prefix(n)};",
+  ].join('\n');
+  final same = [
+    for (final n in namespaces) '${_prefix(n)}.\$schemaHash == \$schemaHash',
+  ].join(' && ');
+  return '''
 $generatedHeader
 // ignore_for_file: type=lint
 import 'dart:ffi' as \$ffi;
 
 import 'package:blood_flutter/runtime.dart' as \$rt;
+
+$imports
 
 const assetId = '${assetId(package)}';
 ${schemaHashLine(schema)}
@@ -86,7 +94,8 @@ external int _length(int handle);
 @\$ffi.Native<\$ffi.Bool Function(\$ffi.Uint64, \$ffi.Pointer<\$ffi.Uint8>, \$ffi.Size)>(symbol: '${package}_take', assetId: assetId)
 external bool _take(int handle, \$ffi.Pointer<\$ffi.Uint8> out, int length);
 
-int _currentHash() => schemaHash;
+/// Matches no library if these files were generated at different times.
+int _currentHash() => $same ? \$schemaHash : -1;
 
 final bridge = \$rt.BloodBridge(
   package: '$package',
@@ -98,6 +107,7 @@ final bridge = \$rt.BloodBridge(
   take: _take,
 );
 ''';
+}
 
 /// Emits the file for one Blood namespace.
 class _Library {
@@ -124,6 +134,8 @@ $generatedHeader
 ${import('\$ffi.', "import 'dart:ffi' as \$ffi;\n")}${import('\$isolate.', "import 'dart:isolate' as \$isolate;\n")}${import('\$typed.', "import 'dart:typed_data' as \$typed;\n")}
 ${import('\$rt.', "import 'package:blood_flutter/runtime.dart' as \$rt;\n")}
 ${import('\$b.', "import '$bridgeFile' as \$b;\n")}${(_used.toList()..sort()).map((n) => "import '${_file(n)}' as ${_prefix(n)};\n").join()}
+${schemaHashLine(schema)}
+
 $body''';
   }
 

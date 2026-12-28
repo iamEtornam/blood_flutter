@@ -73,20 +73,24 @@ Future<void> _build(
       'Run: dart run blood_flutter init',
     );
   }
-  final generated = input.packageRoot.resolve('lib/src/blood/$bridgeFile');
+  final generated = Directory.fromUri(
+    input.packageRoot.resolve('lib/src/blood/'),
+  );
   // A folder counts as changed when a file is added or removed directly in it,
   // so every folder has to be listed.
   output.dependencies.addAll([
-    generated,
     source.uri,
     for (final entity in source.listSync(recursive: true)) entity.uri,
+    generated.uri,
+    if (generated.existsSync())
+      for (final entity in generated.listSync()) entity.uri,
   ]);
 
   final blood = await BloodCompiler.find(
     configuredPath: input.userDefines.path('blood_path')?.toFilePath(),
   );
   final schema = await readSchema(blood, _path(source.uri));
-  _checkGenerated(File.fromUri(generated), schema, package);
+  _checkGenerated(generated, schema, package);
 
   final out = _path(input.outputDirectory);
   final workspace = '$out/blood';
@@ -142,15 +146,22 @@ String _path(Uri directory) {
   return path.endsWith('/') ? path.substring(0, path.length - 1) : path;
 }
 
-/// Stops the build if the Dart code was generated from other Blood code.
-void _checkGenerated(File file, Schema schema, String package) {
-  final text = file.existsSync() ? file.readAsStringSync() : '';
-  if (text.contains(schemaHashLine(schema)) &&
-      text.contains("'${assetId(package)}'")) {
+/// Stops the build if any Dart file was generated from other Blood code.
+void _checkGenerated(Directory generated, Schema schema, String package) {
+  String read(String name) {
+    final file = File.fromUri(generated.uri.resolve(name));
+    return file.existsSync() ? file.readAsStringSync() : '';
+  }
+
+  if (emitDart(
+        schema,
+        package,
+      ).keys.every((name) => read(name).contains(schemaHashLine(schema))) &&
+      read(bridgeFile).contains("'${assetId(package)}'")) {
     return;
   }
   throw BloodToolError(
-    '${text.isEmpty ? 'The Dart code for blood/ has not been generated.' : 'The Dart code for blood/ is out of date.'} '
+    'The Dart code for blood/ is missing or out of date. '
     'Run: dart run blood_flutter generate',
   );
 }

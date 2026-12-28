@@ -51,6 +51,18 @@ void main() {
       );
     }
 
+    // A generated file left over from other Blood code, as after a partial
+    // revert, even though the shared bridge file is current.
+    final other = File('$demo/lib/src/blood/other.g.dart');
+    final current = other.readAsStringSync();
+    other.writeAsStringSync(
+      current.replaceAll(RegExp('0x[0-9a-f]{8,}'), '0x1234'),
+    );
+    lib.writeAsStringSync(source);
+    await expectLater(run(), failsWith(contains(command)));
+    other.writeAsStringSync(current);
+    expect(await run(), contains('sum 6'));
+
     // Changing only a function body needs no new Dart code.
     lib.writeAsStringSync(source.replaceFirst('p.age < 18', 'p.age < 21'));
     expect(await run(), contains('sum 6'));

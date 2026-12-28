@@ -320,6 +320,9 @@ class _Reader {
       p.expect(':');
       final syntax = p.type();
       if (p.accept('=')) p.skipDefault();
+      if (move && syntax.isByteSlice) {
+        throw _Refused('it takes $param: [u8] with move. Use Vec<u8> instead');
+      }
       if (!p.peek(')')) p.expect(',');
       final type = syntax.isByteSlice ? const BytesType() : resolve(syntax);
       params.add((name: param, type: type, move: move));

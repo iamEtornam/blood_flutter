@@ -4,8 +4,11 @@ import 'dart:ffi' as $ffi;
 
 import 'package:blood_flutter/runtime.dart' as $rt;
 
+import 'api.g.dart' as $ns_api;
+import 'other.g.dart' as $ns_other;
+
 const assetId = 'package:demo/src/blood/bridge';
-const schemaHash = 0xff4401807072b30;
+const $schemaHash = 0x7ea1fcfdec10929c;
 
 @$ffi.Native<$ffi.Uint64 Function()>(symbol: 'demo_schema', assetId: assetId)
 external int _schema();
@@ -22,7 +25,8 @@ external int _length(int handle);
 @$ffi.Native<$ffi.Bool Function($ffi.Uint64, $ffi.Pointer<$ffi.Uint8>, $ffi.Size)>(symbol: 'demo_take', assetId: assetId)
 external bool _take(int handle, $ffi.Pointer<$ffi.Uint8> out, int length);
 
-int _currentHash() => schemaHash;
+/// Matches no library if these files were generated at different times.
+int _currentHash() => $ns_api.$schemaHash == $schemaHash && $ns_other.$schemaHash == $schemaHash ? $schemaHash : -1;
 
 final bridge = $rt.BloodBridge(
   package: 'demo',

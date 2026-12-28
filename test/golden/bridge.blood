@@ -8,7 +8,7 @@ priv fn bf_api__admit_inner(bf_args: [u8], mut bf_out: buf<u8>) fails { std.Malf
     try {
         let bf_v: api.Person = api.admit(move bf_a_p)?
         bf_out.push(0)
-        bf_v.pack(mut bf_out)
+        bind.Pack.pack(bf_v, mut bf_out)
     } catch {
         api.TooYoung { age: bf_f0 } => { bf_out.push(1); api.TooYoung { age: bf_f0 }.pack(mut bf_out) }
     }
@@ -28,7 +28,7 @@ priv fn bf_api__defaulted_inner(bf_args: [u8], mut bf_out: buf<u8>) fails { std.
     bind.finished(bf_args, bf_r)?
     let bf_v: u8 = api.defaulted(bf_a_a)
     bf_out.push(0)
-    bf_v.pack(mut bf_out)
+    bind.Pack.pack(bf_v, mut bf_out)
 }
 
 @export("demo__api__defaulted")
@@ -45,7 +45,7 @@ priv fn bf_api__first_inner(bf_args: [u8], mut bf_out: buf<u8>) fails { std.Malf
     bind.finished(bf_args, bf_r)?
     let bf_v: str = api.first(move bf_a_v)
     bf_out.push(0)
-    bf_v.pack(mut bf_out)
+    bind.Pack.pack(bf_v, mut bf_out)
 }
 
 @export("demo__api__first")
@@ -62,7 +62,7 @@ priv fn bf_api__odd_inner(bf_args: [u8], mut bf_out: buf<u8>) fails { std.Malfor
     bind.finished(bf_args, bf_r)?
     let bf_v: api.Future = api.odd(move bf_a_s)
     bf_out.push(0)
-    bf_v.pack(mut bf_out)
+    bind.Pack.pack(bf_v, mut bf_out)
 }
 
 @export("demo__api__odd")
@@ -81,7 +81,7 @@ priv fn bf_api__rename_inner(bf_args: [u8], mut bf_out: buf<u8>) fails { std.Mal
     try {
         let bf_v: api.Person = api.rename(move bf_a_p, bf_a_name)?
         bf_out.push(0)
-        bf_v.pack(mut bf_out)
+        bind.Pack.pack(bf_v, mut bf_out)
     } catch {
         api.TooYoung { age: bf_f0 } => { bf_out.push(1); api.TooYoung { age: bf_f0 }.pack(mut bf_out) }
         api.BadName.Empty => { bf_out.push(2); api.BadName.Empty.pack(mut bf_out) }
@@ -104,7 +104,7 @@ priv fn bf_api__scale_inner(bf_args: [u8], mut bf_out: buf<u8>) fails { std.Malf
     bind.finished(bf_args, bf_r)?
     let bf_v: api.Shape = api.scale(bf_a_s, bf_a_by)
     bf_out.push(0)
-    bf_v.pack(mut bf_out)
+    bind.Pack.pack(bf_v, mut bf_out)
 }
 
 @export("demo__api__scale")
@@ -123,7 +123,7 @@ priv fn bf_api__shadow_inner(bf_args: [u8], mut bf_out: buf<u8>) fails { std.Mal
     bind.finished(bf_args, bf_r)?
     let bf_v: i64 = api.shadow(bf_a_bridge, bf_a_w, bf_a_shadow)
     bf_out.push(0)
-    bf_v.pack(mut bf_out)
+    bind.Pack.pack(bf_v, mut bf_out)
 }
 
 @export("demo__api__shadow")
@@ -140,7 +140,7 @@ priv fn bf_api__tree_inner(bf_args: [u8], mut bf_out: buf<u8>) fails { std.Malfo
     bind.finished(bf_args, bf_r)?
     let bf_v: api.Tree = api.tree(move bf_a_t)
     bf_out.push(0)
-    bf_v.pack(mut bf_out)
+    bind.Pack.pack(bf_v, mut bf_out)
 }
 
 @export("demo__api__tree")
@@ -178,7 +178,7 @@ priv fn bf_other__big_inner(bf_args: [u8], mut bf_out: buf<u8>) fails { std.Malf
     bind.finished(bf_args, bf_r)?
     let bf_v: Vec<u8> = other.big(bf_a_n)
     bf_out.push(0)
-    bf_v.pack(mut bf_out)
+    bind.Pack.pack(bf_v, mut bf_out)
 }
 
 @export("demo__other__big")
@@ -195,7 +195,7 @@ priv fn bf_other__echo_inner(bf_args: [u8], mut bf_out: buf<u8>) fails { std.Mal
     bind.finished(bf_args, bf_r)?
     let bf_v: other.Wide = other.echo(move bf_a_w)
     bf_out.push(0)
-    bf_v.pack(mut bf_out)
+    bind.Pack.pack(bf_v, mut bf_out)
 }
 
 @export("demo__other__echo")
@@ -212,7 +212,7 @@ priv fn bf_other__flip_inner(bf_args: [u8], mut bf_out: buf<u8>) fails { std.Mal
     bind.finished(bf_args, bf_r)?
     let bf_v: other.Mode = other.flip(bf_a_m)
     bf_out.push(0)
-    bf_v.pack(mut bf_out)
+    bind.Pack.pack(bf_v, mut bf_out)
 }
 
 @export("demo__other__flip")
@@ -245,13 +245,31 @@ priv fn bf_other__sum_inner(bf_args: [u8], mut bf_out: buf<u8>) fails { std.Malf
     bind.finished(bf_args, bf_r)?
     let bf_v: u64 = other.sum(bf_a_b)
     bf_out.push(0)
-    bf_v.pack(mut bf_out)
+    bind.Pack.pack(bf_v, mut bf_out)
 }
 
 @export("demo__other__sum")
 pub fn bf_other__sum(bf_args: [u8]) -> u64 {
     let bf_out: buf<u8> = std.buf.new<u8>()
     try { bf_other__sum_inner(bf_args, mut bf_out)? } catch { _ => { bf_out = std.buf.new<u8>(); bf_out.push(255) } }
+    if bf_out.len() > 268435456u64 { bf_out = std.buf.new<u8>(); bf_out.push(254) }
+    std.hot.box_new_shared(bind.derive.vec_from_buf(move bf_out))
+}
+
+priv fn bf_other__swap_inner(bf_args: [u8], mut bf_out: buf<u8>) fails { std.Malformed, bind.TooLarge } {
+    let bf_r = bind.reader_with_limit(bf_args, 268435456u64)?
+    let bf_a_a: u8 = bind.Pack.unpack(bf_args, mut bf_r)?
+    let bf_a_b: str = bind.Pack.unpack(bf_args, mut bf_r)?
+    bind.finished(bf_args, bf_r)?
+    let bf_v: (str, u8) = other.swap(bf_a_a, bf_a_b)
+    bf_out.push(0)
+    bind.Pack.pack(bf_v, mut bf_out)
+}
+
+@export("demo__other__swap")
+pub fn bf_other__swap(bf_args: [u8]) -> u64 {
+    let bf_out: buf<u8> = std.buf.new<u8>()
+    try { bf_other__swap_inner(bf_args, mut bf_out)? } catch { _ => { bf_out = std.buf.new<u8>(); bf_out.push(255) } }
     if bf_out.len() > 268435456u64 { bf_out = std.buf.new<u8>(); bf_out.push(254) }
     std.hot.box_new_shared(bind.derive.vec_from_buf(move bf_out))
 }
@@ -269,4 +287,4 @@ pub fn bf_take(bf_h: u64, mut bf_out: [u8]) -> bool {
 }
 
 @export("demo_schema")
-pub fn bf_schema() -> u64 { 0xff4401807072b30u64 }
+pub fn bf_schema() -> u64 { 0x7ea1fcfdec10929cu64 }

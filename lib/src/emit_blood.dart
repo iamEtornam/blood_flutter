@@ -106,7 +106,8 @@ String _function(FunctionDef f, Schema schema, String package) {
       : [
           'let bf_v: ${f.result} = $call',
           'bf_out.push(0)',
-          'bf_v.pack(mut bf_out)',
+          // Not bf_v.pack(...), which tuples don't have.
+          'bind.Pack.pack(bf_v, mut bf_out)',
         ];
   final lines = f.fails.isEmpty
       ? body

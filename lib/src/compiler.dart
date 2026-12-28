@@ -46,8 +46,14 @@ class BloodCompiler {
   }
 
   /// Runs a Blood command and returns what it printed.
-  Future<String> run(List<String> args, {required String cwd}) =>
-      runTool(_path, args, cwd: cwd);
+  Future<String> run(List<String> args, {required String cwd}) => runTool(
+    _path,
+    args,
+    cwd: cwd,
+    // The variable beats the version in workspace.blood, so set it here in
+    // case the developer's shell asks for another one.
+    environment: {'BLOOD_TOOLCHAIN': supportedBloodVersion},
+  );
 }
 
 /// Runs a program and returns its output, or throws with everything it said.

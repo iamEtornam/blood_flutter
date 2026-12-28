@@ -74,6 +74,12 @@ void main() {
     );
   });
 
+  test('BLOOD_TOOLCHAIN cannot pick another version', () async {
+    final path = script('blood', r'echo "uses $BLOOD_TOOLCHAIN"');
+    final blood = await BloodCompiler.find(configuredPath: path);
+    expect(await blood.run([], cwd: temp.path), contains('uses 0.0.25'));
+  });
+
   test('refuses a workspace pinned to another version', () async {
     final path = script('blood', 'echo unused');
     final blood = await BloodCompiler.find(configuredPath: path);
@@ -110,6 +116,7 @@ void main() {
       'other.flip',
       'other.nothing',
       'other.sum',
+      'other.swap',
     ]);
     expect(schema.types.keys, {
       'api.BadName',
@@ -130,13 +137,14 @@ void main() {
       ('api.poke', 'mut'),
       ('api.floats', '[f64]'),
       ('api.nested', 'nested Option'),
+      ('other.count', 'Vec<u8>'),
     ]) {
       expect(
         schema.warnings,
         contains(allOf(startsWith('$name:'), contains(reason))),
       );
     }
-    expect(schema.warnings, hasLength(7));
+    expect(schema.warnings, hasLength(8));
   });
 
   test('a type error in Blood code is shown with its line', () async {
