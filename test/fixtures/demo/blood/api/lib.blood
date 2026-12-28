@@ -1,0 +1,86 @@
+namespace api
+
+/// A person.
+@derive(bind.Pack)
+pub struct Person {
+    /// Full name.
+    name: str,
+    age: u32,
+    email: Option<str>,
+}
+
+/// The person is a minor.
+@derive(bind.Pack)
+pub struct TooYoung { age: u32 }
+
+@derive(bind.Pack)
+pub enum BadName { Empty, TooLong { max: u32 } }
+
+/// Admits an adult.
+///
+/// Fails for anyone under 18.
+pub fn admit(move p: Person) -> Person fails { TooYoung } {
+    if p.age < 18 { fail TooYoung { age: p.age } }
+    p
+}
+
+pub fn rename(move p: Person, name: str) -> Person fails { TooYoung, BadName } {
+    if p.age < 18 { fail TooYoung { age: p.age } }
+    if name.len() == 0 { fail BadName.Empty }
+    if name.len() > 20 { fail BadName.TooLong { max: 20 } }
+    p.name = name.clone()
+    p
+}
+
+/// A shape.
+@derive(bind.Pack)
+pub enum Shape {
+    /// Its radius.
+    Circle(f64),
+    Rect { w: f64, h: f64 },
+    Empty,
+    Label(str, u8),
+}
+
+pub fn scale(s: Shape, by: f64) -> Shape {
+    match s {
+        .Circle(r) => Shape.Circle(r * by),
+        .Rect { w, h } => Shape.Rect { w: w * by, h: h * by },
+        .Empty => Shape.Empty,
+        .Label(t, n) => Shape.Label(t.clone(), n),
+    }
+}
+
+/// Traps on an empty list.
+pub fn first(move v: Vec<str>) -> str { v[0].clone() }
+
+@derive(bind.Pack)
+pub struct Tree { v: i64, kids: Vec<Tree> }
+
+pub fn tree(move t: Tree) -> Tree { t }
+
+/// Shares its name with a Dart type.
+@derive(bind.Pack)
+pub struct Future { hash_code: u8, class: str }
+
+pub fn odd(move s: Future) -> Future { s }
+
+/// Its names clash with ones the generator might use.
+pub fn shadow(bridge: i64, w: i64, shadow: i64) -> i64 { bridge + w + shadow }
+
+pub fn defaulted(a: u8 = 4) -> u8 { a }
+
+/// Fails without returning anything.
+pub fn verify(ok: bool) fails { BadName } { if !ok { fail BadName.Empty } }
+
+// Everything below is refused by the generator.
+
+pub struct NoPack { a: u8 }
+pub fn np(p: NoPack) -> u8 { p.a }
+pub fn clock() -> u64 needs { std.sys.Clock } { 1 }
+pub fn generic<T: Copy>(x: T) -> T { x }
+pub fn TooYoung.show(t: TooYoung) -> u32 { t.age }
+pub fn poke(mut t: TooYoung) { t.age = 2 }
+pub fn floats(v: [f64]) -> f64 { v[0] }
+pub fn nested(o: Option<Option<u8>>) -> bool { true }
+fn unmarked(i: i64) -> i64 { i }

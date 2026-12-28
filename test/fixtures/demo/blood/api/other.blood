@@ -1,0 +1,40 @@
+namespace other
+
+@derive(bind.Pack)
+pub struct Item { z: u8 }
+
+/// One field of every supported type.
+@derive(bind.Pack)
+pub struct Wide {
+    a8: i8, a16: i16, a32: i32, a64: i64,
+    u8_: u8, u16_: u16, u32_: u32, u64_: u64,
+    f: f32, d: f64, b: bool, s: str,
+    raw: Vec<u8>, items: Vec<Item>, maybe: Option<Vec<u8>>,
+    by_name: Map<str, u32>, by_id: Map<i32, Vec<str>>,
+    tags: Set<str>, flags: Set<bool>,
+    pair: (u8, str), triple: (bool, Item, Option<i64>),
+    person: api.Person,
+}
+
+pub fn echo(move w: Wide) -> Wide { w }
+
+@derive(bind.Pack)
+pub enum Mode { Fast, Slow }
+
+pub fn flip(m: Mode) -> Mode { match m { .Fast => Mode.Slow, .Slow => Mode.Fast } }
+
+pub fn sum(b: [u8]) -> u64 {
+    let n = 0u64
+    for x in b { n += x.to_u64() }
+    n
+}
+
+pub fn nothing(a: i64) { }
+
+/// Returns `n` bytes.
+pub fn big(n: u64) -> Vec<u8> {
+    let v: Vec<u8> = Vec.new()
+    let i = 0u64
+    while i < n { v.push(7); i += 1 }
+    v
+}
