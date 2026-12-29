@@ -1,0 +1,17 @@
+name: blood_spike
+description: "Spike: calls functions written in Blood through dart:ffi."
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  code_assets: ^2.0.0
+  ffi: ^2.1.4
+  hooks: ^2.2.0
+
+dev_dependencies:
+  ffigen: ^20.1.1
+  flutter_lints: ^6.0.0
+  test: ^1.28.0

@@ -1,0 +1,65 @@
+/// The functions the Flutter package calls through dart:ffi.
+namespace spike
+
+/// Traps on overflow, so C gets 0 and a trap code.
+@export("spike_add")
+pub fn add(a: i64, b: i64) -> i64 { a + b }
+
+/// The caller keeps the buffer. C may pass (NULL, 0) for an empty one.
+@export("spike_sum")
+pub fn sum(xs: [i64]) -> i64 {
+    let total = 0i64
+    for x in xs { total += x }
+    total
+}
+
+/// Returns a handle to "Hello, NAME!" in UTF-8, or 0 if it can't be stored.
+/// Any thread may use the handle. The caller frees it with `spike_string_free`.
+@export("spike_greet")
+pub fn greet(name: [u8]) -> u64 {
+    let text: Vec<u8> = []
+    text.push_bytes(b"Hello, ")
+    text.push_bytes(name)
+    text.push('!')
+    match std.hot.try_box_new_shared(move text) {
+        .Ok(handle) => handle,
+        .Err(_) => 0,
+    }
+}
+
+/// The length in bytes, or 0 if the handle isn't live.
+@export("spike_string_len")
+pub fn string_len(handle: u64) -> u64 {
+    std.hot.try_with_box<Vec<u8>, u64>(handle) { text => text.len() } ?? 0
+}
+
+/// Copies as much as fits into the caller's buffer and returns how much that was.
+/// It takes the text out and puts it back, because a closure can't write to `out`.
+@export("spike_string_copy")
+pub fn string_copy(handle: u64, mut out: [u8]) -> u64 {
+    if std.hot.try_box_take<Vec<u8>>(handle) is .Some(text) {
+        let copied = std.slice.copy_bytes(mut out, text)
+        let _ = std.hot.try_box_put<Vec<u8>>(handle, move text)
+        copied
+    } else { 0 }
+}
+
+/// Frees the string. Returns false if the handle isn't live, such as after a first free.
+@export("spike_string_free")
+pub fn string_free(handle: u64) -> bool { std.hot.try_box_drop<Vec<u8>>(handle) }
+
+test "a greeting lives until it is freed" {
+    let handle = greet("Ama")
+    let out: [u8; 11] = [0; 11]
+    assert string_len(handle) == 11
+    assert string_copy(handle, mut out) == 11
+    assert out == b"Hello, Ama!"
+    assert string_free(handle)
+    assert !string_free(handle)
+    assert string_len(handle) == 0
+}
+
+test "sums a slice" {
+    assert sum([]) == 0
+    assert sum([1, -2, 4]) == 3
+}

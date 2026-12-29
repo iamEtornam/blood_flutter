@@ -1,0 +1,18 @@
+# Regenerate with tool/generate.sh, which also asks Blood for a new header.
+name: SpikeBindings
+description: Bindings for src/spike.h, the header Blood writes.
+output: 'lib/src/bindings.g.dart'
+headers:
+  entry-points:
+    - 'src/spike.h'
+  include-directives:
+    - 'src/spike.h'
+ffi-native:
+functions:
+  include:
+    - 'spike_.*'
+    - 'blood_last_trap_.*'
+  # Leaf calls can take a pointer into a Dart list, so nothing is copied.
+  leaf:
+    include:
+      - 'spike_.*'

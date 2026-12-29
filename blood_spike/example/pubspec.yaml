@@ -1,0 +1,19 @@
+name: blood_spike_example
+description: "Calls Blood functions from a Flutter app."
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  blood_spike:
+    path: ../blood_spike
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
