@@ -124,6 +124,19 @@ Future<void> _init(String dir, StringSink out) async {
       out.writeln('Change $project: set $setting to $minimum');
     }
   }
+  for (final path in [
+    'android/app/build.gradle.kts',
+    'android/app/build.gradle',
+  ]) {
+    final file = File('$dir/$path');
+    if (!file.existsSync()) continue;
+    final setting = RegExp(r'\bminSdk(?:Version)?\b[ =(]*([\w.]+)')
+        .firstMatch(file.readAsStringSync())?[1];
+    // Anything but a number is most likely Flutter's default, which is lower.
+    if (setting != null && (int.tryParse(setting) ?? 0) < minAndroidSdk) {
+      out.writeln('Change $path: set minSdk to $minAndroidSdk');
+    }
+  }
   out.writeln('Next, run: dart run blood_flutter generate');
 }
 

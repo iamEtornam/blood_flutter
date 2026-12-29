@@ -3,6 +3,9 @@ import 'dart:io';
 /// The one Blood version this release works with.
 const supportedBloodVersion = '0.0.25';
 
+/// The oldest Android API level Blood supports: Android 9.
+const minAndroidSdk = 28;
+
 /// A problem the developer has to fix, with a message meant for them.
 class BloodToolError implements Exception {
   BloodToolError(this.message);
@@ -46,13 +49,17 @@ class BloodCompiler {
   }
 
   /// Runs a Blood command and returns what it printed.
-  Future<String> run(List<String> args, {required String cwd}) => runTool(
+  Future<String> run(
+    List<String> args, {
+    required String cwd,
+    Map<String, String> environment = const {},
+  }) => runTool(
     _path,
     args,
     cwd: cwd,
     // The variable beats the version in workspace.blood, so set it here in
     // case the developer's shell asks for another one.
-    environment: {'BLOOD_TOOLCHAIN': supportedBloodVersion},
+    environment: {...environment, 'BLOOD_TOOLCHAIN': supportedBloodVersion},
   );
 }
 

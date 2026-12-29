@@ -68,7 +68,7 @@ int hammer(int seed) {
 }
 
 void main() {
-  test('this Mac is supported', () => expect(isBloodSupported, isTrue));
+  test('this device is supported', () => expect(isBloodSupported, isTrue));
 
   test('returns values and throws typed failures', () {
     expect(admit(ama), ama);

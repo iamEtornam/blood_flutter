@@ -3,6 +3,18 @@
 This project follows [semantic versioning](https://semver.org). Before 1.0.0,
 a new minor version (0.1 to 0.2) can break your code.
 
+## Unreleased
+
+### Added
+
+- Android 9 or later on arm64. The app's `minSdk` must be 28 or higher, and
+  `init` tells you if it isn't.
+
+### Changed
+
+- Android builds for arm64 now include the Blood code, so they stop if `minSdk`
+  is below 28. Before, they succeeded without the Blood code.
+
 ## 0.1.0 - 2026-12-29
 
 First release, for macOS 15.0 and iOS 17.4 or later on arm64. Needs Blood

@@ -94,6 +94,33 @@ void main() {
     expect((await cli(['init'])).$2, isNot(contains('DEPLOYMENT_TARGET')));
   });
 
+  test('init says when to raise minSdk', () async {
+    const kotlin = 'android/app/build.gradle.kts';
+    const groovy = 'android/app/build.gradle';
+    for (final (path, setting, isLow) in [
+      (kotlin, 'minSdk = flutter.minSdkVersion', true),
+      (kotlin, 'minSdk = 27', true),
+      (kotlin, 'minSdk = 28', false),
+      (kotlin, 'minSdk = 100', false),
+      (groovy, 'minSdkVersion 21', true),
+      (groovy, 'minSdkVersion 30', false),
+    ]) {
+      write(path, 'defaultConfig {\n    $setting\n}\n');
+      final (code, out, _) = await cli(['init']);
+      expect(code, 0);
+      expect(
+        out,
+        isLow
+            ? contains('Change $path: set minSdk to 28')
+            : isNot(contains('minSdk')),
+        reason: setting,
+      );
+      for (final folder in ['android', 'blood', 'hook']) {
+        Directory('$dir/$folder').deleteSync(recursive: true);
+      }
+    }
+  });
+
   test('generate reports skipped functions and follows renames', () async {
     await cli(['init']);
     await cli(['generate']);
