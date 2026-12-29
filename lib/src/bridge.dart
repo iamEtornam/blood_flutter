@@ -34,6 +34,9 @@ final _reasonHere = unsupportedReason(
 
 /// Why Blood can't run on the given system, or null if it can.
 String? unsupportedReason(Abi abi, String os, String osVersion) {
+  // Android doesn't say its version here. The build hook checks minSdk instead,
+  // so the app can't be installed on versions that are too old.
+  if (abi == Abi.androidArm64) return null;
   final (name, major, minor) = switch (abi) {
     Abi.macosArm64 => ('macOS', 15, 0),
     Abi.iosArm64 => ('iOS', 17, 4),
@@ -41,7 +44,7 @@ String? unsupportedReason(Abi abi, String os, String osVersion) {
   };
   if (name.isEmpty) {
     return 'Blood code does not run on $abi. '
-        'It needs an arm64 Mac, iPhone or iPad.';
+        'It needs an arm64 Mac, iPhone, iPad or Android device.';
   }
   final match = RegExp(r'(\d+)(?:\.(\d+))?').firstMatch(osVersion);
   if (match == null) return null; // Unreadable version: let the call decide.
@@ -161,7 +164,7 @@ final class BloodBridge {
       throw UnsupportedError(
         'The Blood library for $package did not load. Check that '
         'hook/build.dart calls buildBlood, and that the system is at least '
-        'macOS 15.0 or iOS 17.4 (this is ${Platform.operatingSystemVersion}). '
+        'macOS 15.0, iOS 17.4 or Android 9 (this is ${Platform.operatingSystemVersion}). '
         '${e.message}',
       );
     }

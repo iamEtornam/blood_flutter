@@ -36,26 +36,26 @@ Future<void> buildBlood(List<String> args) =>
       }
     });
 
-typedef _Target = ({String blood, String sdk, String triple});
+/// What to build. Only Apple systems have an [_Apple] part.
+typedef _Target = ({String blood, _Apple? apple});
+typedef _Apple = ({String sdk, String triple});
 
 _Target? _target(CodeConfig code) {
   if (code.targetArchitecture != Architecture.arm64) return null;
   return switch (code.targetOS) {
     OS.macOS => (
       blood: 'macos-arm64',
-      sdk: 'macosx',
-      triple: 'arm64-apple-macos15.0',
+      apple: (sdk: 'macosx', triple: 'arm64-apple-macos15.0'),
     ),
     OS.iOS when code.iOS.targetSdk == IOSSdk.iPhoneSimulator => (
       blood: 'ios-sim-arm64',
-      sdk: 'iphonesimulator',
-      triple: 'arm64-apple-ios17.4-simulator',
+      apple: (sdk: 'iphonesimulator', triple: 'arm64-apple-ios17.4-simulator'),
     ),
     OS.iOS => (
       blood: 'ios-arm64',
-      sdk: 'iphoneos',
-      triple: 'arm64-apple-ios17.4',
+      apple: (sdk: 'iphoneos', triple: 'arm64-apple-ios17.4'),
     ),
+    OS.android => (blood: 'android-arm64', apple: null),
     _ => null,
   };
 }
@@ -66,6 +66,13 @@ Future<void> _build(
   _Target target,
 ) async {
   final package = input.packageName;
+  final code = input.config.code;
+  final ndk = code.targetOS == OS.android
+      ? androidNdk(
+          api: code.android.targetNdkApi,
+          clang: code.cCompiler?.compiler,
+        )
+      : null;
   final source = Directory.fromUri(input.packageRoot.resolve('blood/'));
   if (!source.existsSync()) {
     throw BloodToolError(
@@ -94,43 +101,52 @@ Future<void> _build(
 
   final out = _path(input.outputDirectory);
   final workspace = '$out/blood';
-  final archive = '$out/lib$package.a';
-  final library = '$out/lib$package.dylib';
+  final library = '$out/${code.targetOS.dylibFileName(package)}';
   await writeBuildWorkspace(
     bloodDir: _path(source.uri),
     outDir: workspace,
     schema: schema,
     package: package,
   );
-  await blood.run([
-    'build',
-    bridgePackage,
-    '--release',
-    '--emit',
-    'staticlib',
-    '--rt-prefix',
-    package,
-    '--target',
-    target.blood,
-    '-o',
-    archive,
-  ], cwd: workspace);
-  // Blood can't make iOS dylibs, and its macOS ones leave no room for the
-  // new install name Flutter gives them, so clang wraps a static library.
-  await runTool('xcrun', [
-    '--sdk',
-    target.sdk,
-    'clang',
-    '-dynamiclib',
-    '-target',
-    target.triple,
-    '-Wl,-force_load,$archive',
-    '-Wl,-headerpad_max_install_names',
-    '-install_name',
-    '@rpath/lib$package.dylib',
-    '-o',
-    library,
-  ]);
+  Future<void> compile(String kind, String file) => blood.run(
+    [
+      'build',
+      bridgePackage,
+      '--release',
+      '--emit',
+      kind,
+      '--rt-prefix',
+      package,
+      '--target',
+      target.blood,
+      '-o',
+      file,
+    ],
+    cwd: workspace,
+    environment: {'ANDROID_NDK_HOME': ?ndk},
+  );
+  if (target.apple case final apple?) {
+    // Blood can't make iOS dylibs, and its macOS ones leave no room for the
+    // new install name Flutter gives them, so clang wraps a static library.
+    final archive = '$out/lib$package.a';
+    await compile('staticlib', archive);
+    await runTool('xcrun', [
+      '--sdk',
+      apple.sdk,
+      'clang',
+      '-dynamiclib',
+      '-target',
+      apple.triple,
+      '-Wl,-force_load,$archive',
+      '-Wl,-headerpad_max_install_names',
+      '-install_name',
+      '@rpath/lib$package.dylib',
+      '-o',
+      library,
+    ]);
+  } else {
+    await compile('cdylib', library);
+  }
   output.assets.code.add(
     CodeAsset(
       package: package,
@@ -139,6 +155,25 @@ Future<void> _build(
       file: Uri.file(library),
     ),
   );
+}
+
+/// The folder of the NDK that [clang] is in, once the app's minimum [api] is
+/// checked.
+String androidNdk({required int api, required Uri? clang}) {
+  if (api < minAndroidSdk) {
+    throw BloodToolError(
+      'Blood code needs Android 9 or later, and this app allows API $api. '
+      'Set minSdk to $minAndroidSdk in android/app/build.gradle.kts.',
+    );
+  }
+  if (clang == null) {
+    throw BloodToolError(
+      'Blood needs the Android NDK, and this build has none. '
+      'Install it with the SDK Manager in Android Studio.',
+    );
+  }
+  // <ndk>/toolchains/llvm/prebuilt/<this computer>/bin/clang
+  return _path(clang.resolve('../../../../../'));
 }
 
 String _path(Uri directory) {

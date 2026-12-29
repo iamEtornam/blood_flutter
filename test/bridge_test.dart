@@ -213,7 +213,11 @@ void main() {
       reason(Abi.macosX64, 'macos', 'Version 27.3 (Build X)'),
       contains('macos_x64'),
     );
-    expect(reason(Abi.androidArm64, 'android', '14'), contains('android'));
+    // Android reports a build name, not a version. The build makes sure the
+    // app can't be installed on versions that are too old.
+    expect(reason(Abi.androidArm64, 'android', 'BP2A.250605.031'), isNull);
+    expect(reason(Abi.androidArm, 'android', '14'), contains('android_arm'));
+    expect(reason(Abi.androidX64, 'android', '14'), contains('android_x64'));
     expect(
       reason(Abi.iosArm64, 'ios', 'Version 17.3 (Build X)'),
       contains('iOS 17.4'),

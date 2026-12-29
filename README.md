@@ -42,12 +42,13 @@ try {
 | Platform | Status |
 |---|---|
 | macOS 15.0 or later, Apple silicon | Works |
-| iOS 17.4 or later | Works in the simulator. Builds for iPhone, but hasn't been run on one |
-| Android, Windows, Linux | Not supported yet |
+| iOS 17.4 or later | Works. Tested on an iPhone 13 Pro with iOS 27.2 |
+| Android 9 or later, arm64 | Works. Tested on a Pixel 10 Pro with Android 17 |
+| Windows, Linux | Not supported yet |
 | Web | Not supported |
 
 You need a Mac with Apple silicon, Xcode, Dart 3.14 or later, and Flutter if
-you're building a Flutter app.
+you're building a Flutter app. Android also needs the Android SDK and NDK.
 
 ## Get started
 
@@ -69,8 +70,8 @@ flutter pub add blood_flutter
 ```
 
 **3. Create the Blood folder.** This adds `blood/`, with the example above, and
-`hook/build.dart`. If your Xcode projects allow systems older than Blood does,
-it prints what to change.
+`hook/build.dart`. If your app allows systems older than Blood does, it prints
+what to change. On Android, the build stops until `minSdk` is 28 or higher.
 
 ```bash
 dart run blood_flutter init
@@ -135,9 +136,9 @@ never freed. Use `fails` for anything you expect to happen.
 
 ## Devices Blood can't run on
 
-Builds for other systems and processors, such as Intel Macs, still succeed, but
-without the Blood code. Calling it there throws `UnsupportedError`, so check
-first:
+Builds for other systems and processors still succeed, but without the Blood
+code. That includes Intel Macs, 32-bit Android phones and x64 Android
+emulators. Calling it there throws `UnsupportedError`, so check first:
 
 ```dart
 import 'package:blood_flutter/blood_flutter.dart';

@@ -3,7 +3,7 @@ import 'package:blood_flutter_example/src/blood/api.g.dart';
 
 Future<void> main() async {
   if (!isBloodSupported) {
-    print('Blood code only runs on arm64 macOS and iOS.');
+    print('Blood code only runs on arm64 macOS, iOS and Android.');
     return;
   }
 

@@ -20,7 +20,8 @@ If the problem also happens with Blood alone, report it to
 
 You need a Mac with Apple silicon, macOS 15.0 or later, Xcode, Flutter with
 Dart 3.14 or later, and Blood 0.0.25. The [README](README.md#get-started) shows
-how to install Blood.
+how to install Blood. For Android, you also need the Android SDK and NDK.
+Without the NDK, the Android tests are skipped.
 
 ```bash
 dart pub get
@@ -72,6 +73,13 @@ simulator:
 
 ```bash
 tool/e2e.sh
+```
+
+To run it on an arm64 Android device too, connect one and pass its ID, which
+`adb devices` shows. This also runs the tests for every type on the device:
+
+```bash
+tool/e2e.sh booted DEVICE_ID
 ```
 
 ## Open a pull request
