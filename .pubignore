@@ -1,0 +1,14 @@
+# pub.dev reads this file instead of .gitignore, so it repeats those lines.
+.dart_tool/
+build/
+.DS_Store
+.superpowers/
+pubspec.lock
+
+# Only needed in the repository.
+/assets/
+/blood_spike/
+/docs/
+/test/
+/test_fixtures/
+/tool/

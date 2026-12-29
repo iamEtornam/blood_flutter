@@ -1,0 +1,13 @@
+name: blood_flutter_example
+description: Calls two Blood functions from Dart.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  blood_flutter:
+    path: ..
+
+dev_dependencies:
+  lints: ^6.0.0

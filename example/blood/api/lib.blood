@@ -1,0 +1,14 @@
+namespace api
+
+/// A person.
+@derive(bind.Pack)
+pub struct Person { name: str, age: u32, email: Option<str> }
+
+@derive(bind.Pack)
+pub struct TooYoung { age: u32 }
+
+/// Admits an adult.
+pub fn admit(move p: Person) -> Person fails { TooYoung } {
+    if p.age < 18 { fail TooYoung { age: p.age } }
+    p
+}

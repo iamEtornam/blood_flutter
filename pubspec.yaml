@@ -1,10 +1,19 @@
 name: blood_flutter
-description: Call Blood functions from Dart and Flutter as typed Dart functions. Experimental.
-version: 0.1.0-dev
-publish_to: none
+description: Write functions in Blood and call them from Dart and Flutter as typed Dart functions, on arm64 macOS and iOS. Experimental.
+version: 0.1.0
+repository: https://github.com/iamEtornam/blood_flutter
+issue_tracker: https://github.com/iamEtornam/blood_flutter/issues
+topics:
+  - codegen
+  - ffi
+  - interop
 
 environment:
   sdk: ^3.14.0
+
+platforms:
+  ios:
+  macos:
 
 dependencies:
   code_assets: ^2.2.0

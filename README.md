@@ -1,18 +1,22 @@
-# blood_flutter
+![blood_flutter: a Blood function and the Dart function it becomes](assets/banner.png)
 
-Write functions in [Blood](https://blood-lang.org), call them from Dart and
-Flutter as ordinary typed functions.
+Write functions in [Blood](https://blood-lang.org) and call them from Dart and
+Flutter as ordinary typed functions. You never touch a pointer.
 
-**Experimental.** Blood itself is pre-alpha and has known memory-safety gaps.
-Don't use this in an app people depend on.
+> **Experimental.** Blood is pre-alpha and has known memory-safety gaps. Don't
+> use this in an app people depend on.
 
-```blood
+You write this in Blood:
+
+```rust
 /// Admits an adult.
 pub fn admit(move p: Person) -> Person fails { TooYoung } {
     if p.age < 18 { fail TooYoung { age: p.age } }
     p
 }
 ```
+
+And call it from Dart:
 
 ```dart
 try {
@@ -23,56 +27,77 @@ try {
 }
 ```
 
-## What you need
+`Person` and `TooYoung` are Dart classes, generated from the Blood code.
 
-- An arm64 Mac with Xcode, Dart 3.14 or later, and Flutter for Flutter apps
-- Blood 0.0.25, in `~/.blood/bin` or on your `PATH`
-- An app for macOS 15.0 or later, or iOS 17.4 or later
+- **Typed both ways.** Structs become immutable classes, enums become sealed
+  classes, and `Option<T>` becomes `T?`.
+- **Errors you can catch.** What a Blood function can fail with arrives as a
+  Dart exception of its own type.
+- **An async version of every function**, so long work doesn't block the UI.
+- **No separate build step.** `flutter run` compiles the Blood code, and stops
+  if the Dart code is out of date.
 
-Android isn't supported yet.
+## Where it runs
 
-## Set up
+| Platform | Status |
+|---|---|
+| macOS 15.0 or later, Apple silicon | Works |
+| iOS 17.4 or later | Works in the simulator. Builds for iPhone, but hasn't been run on one |
+| Android, Windows, Linux | Not supported yet |
+| Web | Not supported |
 
-The package isn't on pub.dev, so add it by path, then create the files:
+You need a Mac with Apple silicon, Xcode, Dart 3.14 or later, and Flutter if
+you're building a Flutter app.
+
+## Get started
+
+**1. Install Blood 0.0.25.** Other versions don't work with this release.
+Download the installer, read it, then run it:
 
 ```bash
-flutter pub add blood_flutter --path /path/to/blood_flutter
+curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh
 ```
+
+```bash
+sh install.sh --version 0.0.25
+```
+
+**2. Add the package** to your app:
+
+```bash
+flutter pub add blood_flutter
+```
+
+**3. Create the Blood folder.** This adds `blood/`, with the example above, and
+`hook/build.dart`. If your Xcode projects allow systems older than Blood does,
+it prints what to change.
 
 ```bash
 dart run blood_flutter init
 ```
 
-`init` adds a `blood/` folder with the example above, and `hook/build.dart`. If
-your Xcode projects allow older systems than Blood does, it prints what to
-change.
+**4. Generate the Dart code**, and commit what it writes to `lib/src/blood/`:
 
 ```bash
 dart run blood_flutter generate
 ```
 
-`generate` writes Dart code to `lib/src/blood/`. Commit those files. Run it
-again whenever you change a `pub` function or a type it uses. If you forget,
-the next build stops and tells you. Changing only a function's body needs
-nothing: the build compiles it.
+**5. Call it.** Each Blood namespace in the `api` package gets its own file:
 
 ```dart
 import 'src/blood/api.g.dart';
 ```
 
-Each Blood namespace in the `api` package gets its own file.
+The [example](example) folder has a small, complete project.
 
-### Another Blood compiler
+## When you change Blood code
 
-To build with a compiler in another place, add this to `pubspec.yaml`, and pass
-the same path to `generate --blood`:
+| You changed | Do this |
+|---|---|
+| Only the body of a function | Stop the app and start it again |
+| A `pub` function's signature, or a type it uses | Run `generate`, then stop the app and start it again |
 
-```yaml
-hooks:
-  user_defines:
-    my_app: # Your package's name.
-      blood_path: /path/to/blood
-```
+Hot reload and hot restart keep the old Blood code.
 
 ## Types
 
@@ -100,16 +125,19 @@ hooks:
 
 ## Errors
 
-- A type in `fails` is thrown as is. All of them implement `BloodException`.
-- `BloodTrap` means Blood code hit a bug, such as an index out of range. The
-  app keeps running, but the memory that call used is never freed. Use `fails`
-  for anything you expect to happen.
-- Arguments and results can be up to 256 MiB each.
+| In Blood | In Dart |
+|---|---|
+| A type listed in `fails` | That type is thrown. All of them implement `BloodException` |
+| A bug, such as an index out of range | `BloodTrap` is thrown |
+
+The app keeps running after a `BloodTrap`, but the memory that call used is
+never freed. Use `fails` for anything you expect to happen.
 
 ## Devices Blood can't run on
 
-Builds for Intel Macs and other unsupported processors still succeed, without
-the Blood code. Calling it there throws `UnsupportedError`, so check first:
+Builds for other systems and processors, such as Intel Macs, still succeed, but
+without the Blood code. Calling it there throws `UnsupportedError`, so check
+first:
 
 ```dart
 import 'package:blood_flutter/blood_flutter.dart';
@@ -119,8 +147,30 @@ final result = isBloodSupported ? admit(person) : admitInDart(person);
 
 ## Limits
 
+- Arguments and results can be up to 256 MiB each.
+- The build fails if the path to your project contains a comma.
 - Don't publish packages that contain Blood code made this way. Two copies in
   one app haven't been tested.
-- Hot reload and hot restart keep the old Blood code. After changing Blood,
-  stop the app and start it again. If you also ran `generate`, calls throw
-  until you do.
+
+## Use another Blood compiler
+
+To build with a compiler in another place, add this to `pubspec.yaml`, and pass
+the same path to `generate --blood`:
+
+```yaml
+hooks:
+  user_defines:
+    my_app: # Your package's name.
+      blood_path: /path/to/blood
+```
+
+It still has to be Blood 0.0.25.
+
+## Contributing
+
+Bug reports and pull requests are welcome. Start with
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE). Blood is a separate project with its own license.
