@@ -3,7 +3,7 @@
 This project follows [semantic versioning](https://semver.org). Before 1.0.0,
 a new minor version (0.1 to 0.2) can break your code.
 
-## Unreleased
+## 0.2.0 - 2026-12-29
 
 ### Added
 
